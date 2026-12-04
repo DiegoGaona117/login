@@ -270,7 +270,7 @@
 
     // Estados que SÍ dan acceso. Ajusta esta lista según los valores
     // que use tu hoja/base de datos (por ejemplo: "completo", "prueba").
-    const ESTADOS_PERMITIDOS = ['completo', 'prueba'];
+    const ESTADOS_PERMITIDOS = ['completo', 'prueba', 'parcial'];
 
     // ================================================================
     //  REFERENCIAS AL HTML
@@ -515,15 +515,18 @@
 
         const estado = (data.estado || '').toString().trim().toLowerCase();
 
-        if (data.ok && ESTADOS_PERMITIDOS.includes(estado)) {
+                if (data.ok && ESTADOS_PERMITIDOS.includes(estado)) {
           pendiente.email = email;
           pendiente.geo   = geo;
           mostrarVistaCodigo(email);
-          // Si el usuario vuelve a este paso más tarde y pide otro
-          // código antes de tiempo, ya se arranca el cooldown ahí.
         } else if (data.cooldown) {
-          showError(data.mensaje || 'Ya tienes un código pendiente. Espera unos minutos.');
-          emailEl.focus();
+          // Ya hay un código pendiente: en vez de bloquear al usuario,
+          // lo llevamos a la pantalla del código para que pueda escribirlo.
+          pendiente.email = email;
+          pendiente.geo   = geo;
+          mostrarVistaCodigo(email);
+          showCodeInfo('Ya te enviamos un código hace poco. Si ya te llegó, escríbelo aquí. Puedes pedir otro más adelante.');
+          iniciarCooldownReenviar(data.esperaSegundos || 60);
         } else {
           showError(data.mensaje || 'Correo no encontrado o sin acceso activo.');
           emailEl.focus();
